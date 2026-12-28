@@ -8,8 +8,9 @@ from pathlib import Path
 import numpy as np
 from PIL import Image
 
-from .dataset import LIMIT, SAMPLE, audit, encoded, read, require
-from .experiment import run, transform, rotate
+from .dataset import LIMIT, SAMPLE, audit, digest, encoded, read, require
+from .experiment import run, transform, training_copy, validate
+from .gate import measure
 from .pack import files, archive
 
 WEB = Path(__file__).parent / "web"
@@ -26,6 +27,7 @@ def image(pixels):
 class Lab:
     def __init__(self):
         self.ds = self.report = self.bundle = self.checks = None
+        self.selection = self.lock = self.gate = None
         self.sample = SAMPLE.read_bytes()
         data = read(self.sample)
         self.preview = [image(data.pixels[np.flatnonzero(data.labels == y)[0]])
@@ -33,7 +35,8 @@ class Lab:
 
     def state(self):
         return encoded(dict(preview=self.preview, meta=self.ds.meta if self.ds else None,
-                            audit=self.checks, report=self.report))
+                            audit=self.checks, report=self.report, gate=self.gate,
+                            selection=self.selection, lock=self.lock))
 
     def request(self, path, body):
         if path == "/state":
@@ -43,25 +46,34 @@ class Lab:
             checks = audit(ds)
             self.ds, self.checks = ds, checks
             self.index = {k:i for i,k in enumerate(ds.ids)}
-            self.report = self.bundle = None
+            self.report = self.bundle = self.selection = self.lock = self.gate = None
             return self.state()
         parts = path.split("/")
         ds = self.ds
         require(ds and len(parts) >= 3 and parts[2] == ds.identity, "Dataset changed. Reload.")
         action = parts[1]
-        if action == "fit":
-            report, params = run(ds, self.checks, acknowledge=body == b"quarantine")
-            self.bundle = archive(files(ds,self.checks,report,params))
-            self.report = report
-            self.views = {view:transform(ds.pixels[ds.indices("test")],view)
-                          for view in report["results"]}
+        if action == "validate" and len(parts) == 3:
+            require(not self.selection, "Selection already locked. Reload.")
+            selection, _ = validate(ds, self.checks, acknowledge=body == b"quarantine")
+            self.selection = selection
+            self.lock = digest(encoded(selection))
+            return self.state()
+        if action == "fit" and len(parts) == 3:
+            require(self.selection and body == self.lock.encode(), "Validate and confirm the lock first")
+            require(not self.report, "Holdout already evaluated. Reload.")
+            report, params = run(ds, self.checks, True, encoded(self.selection))
+            decision = measure(ds, report, params)
+            bundle = archive(files(ds, self.checks, report, params, decision))
+            views = {view:transform(ds.pixels[ds.indices("test")], view)
+                     for view in report["results"]}
+            self.bundle, self.report, self.gate, self.views = bundle, report, decision, views
             return self.state()
         if action == "pair" and len(parts) == 4:
             pos = int(parts[3])
             issues = self.checks["issues"]
             require(0 <= pos < len(issues), "Unknown match")
             pair = issues[pos]
-            result = [dict(png=image(ds.pixels[i]), label=int(ds.labels[i]))
+            result = [dict(png=image(ds.pixels[i]), label=None if ds.ids[i].startswith("test/") else int(ds.labels[i]))
                       for i in (self.index[pair[s]] for s in ("a","b"))]
             if region := pair["region"]:
                 original = Image.fromarray(ds.pixels[self.index[pair["source"]]])
@@ -70,7 +82,7 @@ class Lab:
             return encoded(result)
         r = self.report
         require(r, "Run an experiment first")
-        if action == "export":
+        if action == "export" and len(parts) == 3:
             return self.bundle
         if action == "case" and len(parts) == 5:
             view, i = parts[3], int(parts[4])
@@ -79,10 +91,9 @@ class Lab:
             for name, model in r["models"].items():
                 a, row = divmod(r["results"][view][name]["nearest"][i],len(r["train"]))
                 key = r["train"][row]
-                angle = model["angles"][a]
                 pixels = ds.pixels[self.index[key]]
-                case[name] = dict(key=key, angle=angle,
-                                  png=image(rotate(pixels,angle) if angle else pixels))
+                view_pixels, angle, masked = training_copy(pixels, model["copies"][a], row)
+                case[name] = dict(key=key, angle=angle, masked=masked, png=image(view_pixels))
             return encoded(case)
         raise ValueError("Unknown operation")
 

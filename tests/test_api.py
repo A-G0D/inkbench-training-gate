@@ -41,7 +41,20 @@ class ApiTest(unittest.TestCase):
                 self.post(path,body)
             self.assertEqual(exc.exception.code,400)
         self.assertEqual(self.post("/state"),state)
-        report = self.post("/fit/"+key,b"quarantine")["report"]
+        with self.assertRaises(HTTPError):
+            self.post("/fit/"+key, b"quarantine")
+        validation = self.post("/validate/"+key, b"quarantine")
+        self.assertIsNone(validation["report"])
+        self.assertIsNone(validation["gate"])
+        self.assertIsNone(self.post("/pair/"+key+"/0")[1]["label"])
+        with self.assertRaises(HTTPError):
+            self.post("/fit/"+key, b"stale")
+        lock = validation["lock"].encode()
+        result = self.post("/fit/"+key, lock)
+        self.assertEqual(result["gate"]["verdict"], "block")
+        with self.assertRaises(HTTPError):
+            self.post("/fit/"+key, lock)
+        report = result["report"]
         self.assertNotIn("train/0",report["train"])
         data = self.post("/case/"+key+"/tilt12/0")
         self.assertIn(data["expanded"]["key"], report["train"])

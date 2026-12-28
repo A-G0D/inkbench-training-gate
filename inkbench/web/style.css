@@ -100,3 +100,21 @@ meter{display:none}
 figure{font-size:12px}
 #digits{gap:3px}
 }
+.tablewrap{overflow:auto;margin:18px 0}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+th,td{text-align:right;white-space:nowrap;padding:11px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+tr.winner{background:var(--mint);font-weight:700}
+.decision{background:#e8f4e6;border-color:#bed8ba}
+.decision.block{background:#fff1e3;border-color:#e7c9a6}
+.decision.block .tag{color:#8a341c;background:#fbd9bd}
+.decision small{margin-top:12px}
+@media(max-width:650px){
+nav button{font-size:11px;padding-inline:3px}
+nav{max-width:100%}
+#ranking tr{display:grid;grid-template-columns:1fr 1fr;padding:10px}
+#ranking tr:first-child{display:none}
+#ranking td{border:0;text-align:left;font-size:12px;padding:4px}
+#ranking td:before{display:block;content:attr(data-label);color:var(--muted);font-size:11px;font-weight:400}
+#ranking td:first-child{grid-column:span 2;font-size:15px;font-weight:700}
+}
