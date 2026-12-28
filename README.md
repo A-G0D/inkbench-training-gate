@@ -1,28 +1,18 @@
 # Inkbench
 
-A local lab for one question. Does adding rotated handwriting to a training set prevent recognition mistakes on unseen writers, and what does it cost on other images?
+Does training with partial occlusion protect handwritten digits from a center
+mask without sacrificing accuracy or exceeding the prediction budget? Audit
+the split, compare four training recipes on validation, evaluate the locked
+choice on held-out writers and export a reproducible decision.
 
-Import labeled grayscale digits, inspect whole-frame and crop links, quarantine overlap, fit two fixed nearest-neighbor classifiers, compare predictions on a common holdout and export the complete experiment. No credentials, build service, runtime network access or GPU needed. See [permissions and attribution](NOTICE.md) before redistribution.
+The app runs locally on CPU with the attributed UCI sample. It needs no
+credentials, external service, GPU or runtime network. See [origins and
+licenses](NOTICE.md) and the [fixed protocol](PROTOCOL.md). This is a
+research exercise. A passing gate does not grant publication approval.
 
-## Review a large trim
+## Run the browser workflow
 
-This revision adds a [bounded fallback for square crops retaining 20–23 pixels](LARGE_TRIMS.md). On an independent 32px UCI audit set it recovered 272/640 targeted crops with no additional false matches. The previous 98/100 result applies only to the fixed asymmetric regression. No new crop queries enter the official digit recognition run.
-
-After installation, run `python -m tests.region_fixture large.json --large` and import large.json. Choose **Large trims** to inspect the 20px corner crop, compare the third tile to the candidate, and check the quarantine decision. The example is a validation-only UI exercise. Export it separately from the official experiment.
-
-## Review an asymmetric crop
-
-The earlier [region search evaluation](CROPS.md) compares the previous matcher and this revision on frozen validation queries. The official UCI files are binary and contain no interpolated query pixels. To inspect a real match in the browser, run the following from the installed project and import the resulting file using **Choose file**.
-
-```sh
-python -m tests.region_fixture review.json
-```
-
-Select **Region search**. The third tile reconstructs the proposed crop of val/0. The match excludes train/30. Export and replay this example separately from the UCI experiment. It uses only validation images and exercises the UI. Its recognition scores have no benchmark meaning.
-
-## Start
-
-Tested on Linux x86-64 with CPython 3.12.14. Run from the extracted folder.
+Use CPython 3.12 from the extracted root. Tested with 3.12.14 on Linux x86-64.
 
 ```sh
 python3.12 -m venv .venv
@@ -31,27 +21,56 @@ python -m pip install -r requirements.txt
 python -m inkbench serve
 ```
 
-Open [127.0.0.1:8765](http://127.0.0.1:8765). Choose **Audit sample**. The first cross-split crop link shows train/40 and test/514. Review the lime crop outline and class counts. Choose **Quarantine & train**, then **Tilt ±24°**. Select an orange confusion cell, or choose **Fixed by augmentation** and page through the 450 cases. Check **Center mask → Lost to augmentation** for the reverse effect. Each case shows the source, the perturbed input and both retrieved training images. **New errors** selects mistakes that the active model got right on clean images.
+Open [the loopback app](http://127.0.0.1:8765).
 
-**Export run** saves the complete run even if a cell is selected. **Save selection as CSV** saves the current slice only. The CSV contains identifiers and predictions. Keep it with the credited package. The server keeps one session in memory across refreshes. Importing another file or stopping the process discards that session. Use one tab and a private machine. No login, multi-user isolation, encryption, durable storage or public deployment support. No uploads leave the loopback server. Use trusted, non-personal, authorized public data only. Exports include all supplied metadata and pixels, including quarantined rows.
+1. **Audit sample** or import data/optdigits.json.gz. Check the 84
+   cross-split links, exclusions and class balance. Inspect both sides of a
+   suspected crop. Test labels are hidden in pair review.
+2. **Quarantine & train** fits the candidate banks. Check each validation
+   score and vector count. Only retained training rows produce copies.
+   Cover wins on 2,736 correct stress predictions out of 2,796 across three
+   views of the same 932 images. Its clean validation count is 920/932.
+3. **Evaluate holdout** rebuilds the selection and checks its exact lock
+   before scoring the 1,797 test images. Inspect the decision, timing and
+   failure codes. Select Center mask and Fixed by second model to see
+   365 fixes. Lost by second model shows 18 losses. Inspect a confusion
+   cell to trace retrieved training pixels, rotation and mask. Switch to
+   Plain vs Rotation to recover the original comparison.
+4. **Export run** saves the entire evidence package even when a cell is
+   selected. The CSV contains only the selected slice. Keep it with the
+   credited archive. Replay a downloaded ZIP with the CLI below.
 
-## Command line
+Use one tab. The session survives refresh and allows one holdout evaluation
+per import. A successful import replaces it. Invalid input leaves the prior
+session intact. Stopping the server discards state. The app has no login,
+multi-user isolation, encryption, durable storage or public deployment
+support. Use only trusted, non-personal public data with verified rights.
+Exports include all original metadata and pixels, even quarantined rows.
+
+## Run the CLI workflow
 
 ```sh
 python -m inkbench audit > audit.json
-python -m inkbench run --quarantine -o run.zip
+python -m inkbench validate --quarantine -o lock.json
+python -m inkbench run --quarantine --lock lock.json -o run.zip
 python -m inkbench replay run.zip
-python -m unittest -v
-python -m tests.acceptance run.zip
 ```
 
-Supply an alternative manifest immediately after audit or run. The audit command prints full JSON and returns nonzero for blocking findings. Review exclusions before passing --quarantine. All cross-split links require that acknowledgement. A lost class or contradictory same-split exact labels block fitting even with acknowledgement. The output path must be unused. Replay re-audits, refits, scores and checks every member byte for byte, including engine digests and NumPy/Pillow versions. A match checks reproducibility, not authorship. Use the source and pinned versions from the same release. Different zlib versions may change the outer ZIP.
+Inspect audit findings before acknowledging quarantine. Supply a custom
+manifest immediately after audit, validate or run. With no external lock,
+run performs validation and locks the winner internally in the same call.
+Output files must be new. An explicit lock must exactly match the rebuilt
+validation record including row order, audit digest, recipes, model hashes,
+scores and predictions. Any difference stops evaluation.
 
-For the optional web acceptance test install Python Playwright separately and use an existing Chromium. No browser comes with this distribution. Tested with Playwright 1.62.0. Set CHROMIUM to the executable if needed. Set INK_PYTHON to the lab interpreter if the test driver runs in another environment.
-
-```sh
-python tests/browser.py run.zip
-```
+For run and replay, **0** means the current measured gate passed, **1**
+means a completed evaluation was blocked and **2** indicates invalid input
+or an operational error. Treat any other abnormal exit as incomplete.
+Only run and replay give gate verdicts. Audit returns 1 for blocking
+findings. Validate requires a validation partition. A blocked run still
+exports evidence. Check the final JSON line for the current decision.
+Other datasets fail the reference pin. Legacy vb-1 retains two-control
+evaluation only and always blocks with validation.missing.
 
 ## Inputs
 
@@ -71,40 +90,81 @@ Indices are zero-based within each split. A dataset ID hashes compact, sorted, A
 
 1. Framecheck computes a 64-bit low-frequency perceptual hash. Compare each whole frame against other whole frames and both directions of 14 partial views for images at least 32 px wide and tall. Keep whole-frame matches first, otherwise the closest window. The search uses radius 2 for these low-detail glyphs, tighter than the original default 6. Exact equality uses decoded pixel arrays. For 32px images an additional bounded [region search](CROPS.md) verifies interpolated candidates against the original pixels. A common group links each member to the last member in split order. Large repetition and candidate counts are bounded.
 2. For each cross-split edge exclude the lower-priority endpoint, preserving test over validation over training. Keep all decisions, even if an endpoint is excluded elsewhere. Same-split similarities remain advisory. This conservative rule may remove independent examples. The audit uses test pixels for overlap checks. Test labels never fit weights or select settings. The original UCI split is writer-independent according to UCI. No per-writer IDs are available to confirm it. Audit cannot certify independence.
-3. Each classifier learns by storing the kept training labels and 8 × 8 block sums. The augmented model appends bilinear rotations at −18° and +18° with black fill and no expansion. Squared Euclidean nearest neighbor, first minimum in angle then source order. Validation measures clean performance only. No test-driven tuning or random sampling.
-4. Score the same ordered test rows on clean inputs, ±12° and ±24° bilinear rotations (positive on even indices, negative on odd), and a black center square one quarter of the image width. Gains and losses are paired counts. These artificial shifts can obscure class evidence. They do not measure general field robustness or provide additional independent samples.
-5. Each ZIP includes dataset.json, audit.json, run.json, plain.u16, expanded.u16, DATA.txt and manifest.json. Each model is a row-major little-endian unsigned 16-bit matrix with one label column then 64 sums. Divide the nearest index by the kept training count for angle index and use the remainder for the training ID. The manifest binds file contents and engine sources. No pickle loading.
+3. Constant images, conflicting labels on identical same-split pixels and
+   missing classes after quarantine block fitting. Audit rules are identical
+   across models. Original and transformed images are represented by 8 × 8
+   block sums. Predict by minimum squared Euclidean distance with ties broken
+   in copy then source order. Bilinear rotation uses black fill without
+   expansion.
+4. [Selection and gate](PROTOCOL.md) fix the controls, augmentation budget,
+   order of tie breaks and thresholds. Tilt views rotate even rows positively
+   and odd rows negatively. The mask zeroes a centered square one quarter of
+   image width. The validation and test transformations are the same. Each
+   stress condition shares its underlying images with clean and the other
+   conditions.
 
 ## Held-out results
 
-The acceptance criterion was to process the licensed sample from both interfaces, detect a planted crop without losing any of 1,797 test rows, inspect errors, produce identical downloads and replay all seven members in a fresh process. [Machine-readable checks](evidence/acceptance.json) include independent recounts and crop tests. The acceptance script also checks 34 sampled neighbors per model per condition by direct integer distances.
+The original, validation and writer-independent UCI partitions were rebuilt
+from the verified archive. Quarantine removed 54 of 1,934 training and 14 of
+946 validation rows. All test rows remained. Accuracy below uses 1,797
+images per row. The last two columns compare Cover with Rotation.
 
-Of 145 candidate links, 84 crossed splits (54 crop, 30 whole). There were no exact duplicates. Quarantine removed 54 of 1,934 training rows and 14 of 946 validation rows. Fitting used 1,880 images or 5,640 vectors with augmentation. Clean validation scores were 919/932 and 921/932.
+| View | Plain | Rotation | Cover | Fixed | Lost |
+|---|---:|---:|---:|---:|---:|
+| Clean | 1,743 | 1,744 | 1,742 | 3 | 5 |
+| Tilt ±12° | 1,672 | 1,735 | 1,733 | 0 | 2 |
+| Tilt ±24° | 1,297 | 1,736 | 1,736 | 0 | 0 |
+| Center mask | 1,405 | 1,372 | 1,719 | 365 | 18 |
 
-| Test condition | Baseline correct | Augmented correct | Fixed | Lost |
-|---|---:|---:|---:|---:|
-| Clean | 1,743 (96.99%) | 1,744 (97.05%) | 8 | 7 |
-| Tilt ±12° | 1,672 (93.04%) | 1,735 (96.55%) | 98 | 35 |
-| Tilt ±24° | 1,297 (72.18%) | 1,736 (96.61%) | 450 | 11 |
-| Center mask | 1,405 (78.19%) | 1,372 (76.35%) | 18 | 51 |
+Clean accuracy fell from 97.05% to 96.94%. The stress mean rose from
+89.83% to 96.23%, driven by a synthetic center mask closely related to the
+training transform. There was no tilt gain. This test cannot establish
+general occlusion robustness, improvement on other tasks or performance
+on fresh users. UCI describes 13 held-out writers and 30 development writers.
+There are no per-writer IDs in the supplied data for independent verification.
+Historical test performance was already known. Repeated replay adds timing
+observations, never new independent test images.
 
-The clean change is one net image. At ±24° the augmented bank gained 439 net correct predictions, but it lost 33 under occlusion. Each percentage uses all 1,797 test images.
+[Acceptance evidence](evidence/integration.json) contains predictions
+recounted as totals, validation scores, paired effects, run hashes and both
+sets of raw timings. See [acceptance and cost](ACCEPTANCE.md) for the
+full workflow comparison. The older evidence/acceptance.json, [crop
+benchmark](CROPS.md) and [large trim benchmark](LARGE_TRIMS.md) describe
+the inherited controls. Generate the QA-only large crop with
+`python -m tests.region_fixture review.json --large`. Import it separately
+and choose Large trims. The fixture is made from validation data and must
+fail the reference gate.
 
-**Crop limits.** On the first 100 original validation rows, whole-image hashes recovered 0/100 center crops with three pixels trimmed per edge. The window bank recovered 100/100. For an asymmetric box (1,4,27,30), both original searches recovered 0/100. The additional four-region search recovered 98/100 and kept the centered result at 100/100. All crops were resized with Lanczos. No method matched any of 9,900 other-row comparisons per condition. These are regression checks. See [the fresh evaluation](CROPS.md) for a separate test. Natural matches have no duplicate ground truth. The small-format adapter skips crop checks entirely.
+## Verify a package
 
-## Rebuild and source checks
+An ink-pack-2 ZIP contains dataset.json, DATA.txt, audit.json, run.json,
+gate.json, manifest.json, plain.u16, expanded.u16 and the selected bank if
+distinct. The validation record in run.json includes every candidate.
+Only the controls and winner are scored on test. Their model files contain
+little-endian uint16 rows with a label and 64 block sums. Divide the nearest
+index by the number of kept training rows for the copy index. The remainder
+indexes the train ID list. Model copies specify rotation and mask placement.
 
-The [UCI archive](https://archive.ics.uci.edu/static/public/80/optical+recognition+of+handwritten+digits.zip) is only needed to regenerate the data. Save as uci.zip and use GNU gzip with Unix compress support.
+Replay bounds input, re-audits the data, redoes selection and predictions,
+recomputes the recorded verdict from the archived timing pairs and compares
+the whole canonical ZIP including engine and dependency digests. It then
+measures a **fresh** decision. Run and browser ZIP hashes differ because
+timings are observations. Unsigned files cannot prove who ran a benchmark
+or whether historical timings are authentic. Never approve from an archived
+verdict alone. Use the same source, Python, NumPy, Pillow and zlib for exact
+replay. Old seven-member packages need the original snapshot.
 
 ```sh
-python tools/prepare.py uci.zip rebuilt.json.gz
-python -m inkbench audit rebuilt.json.gz
+python -m unittest discover -v
+python -m tests.acceptance run.zip
+python tests/browser.py run.zip
 ```
 
-The canonical dataset SHA-256 is 74af731d872ae7e6343e4c7b2d4035803061d4a6dcc1129140fbeb2136a968bc. The tested run ZIP SHA-256 is 1209dbd55714f61210610f8ba854e9b452f8723599a069c66182a8fa378f8a23.
-
-If you have all three original source archives listed in NOTICE.md and uci.zip together, run `python -m tests.sources DIRECTORY`. The optional check reads the archives without executing their code. It verifies the Framecheck excerpt and license, compares the decompressed UCI partitions with Stroke's three pinned hashes, verifies every Visionbench Optdigits row against UCI block counts, then fits and replays that exact vb-1 manifest (SHA-256 373ed5dc6e183908ce0370ec3f522a4f399ef00f087e652b835d9514e28bab54).
-
-The separate 8 × 8 run kept 3,794 of 3,823 training rows and all 1,797 tests. Clean performance was 1,759 vs 1,760 correct. At ±24° it was 1,245 vs 1,732. These are fresh Inkbench results on different training data and geometry. They should not be used to rank the original applications.
-
-Use revision a1e0d5c for the initial package and c2bb6fb for the previous region search package. The replay hash includes the audit code and intentionally changes with this milestone.
+The browser test uses separately installed Playwright (tested with 1.62.0)
+and an existing Chromium. Set CHROMIUM to the executable if needed. Set
+INK_PYTHON to the lab interpreter if running the test driver elsewhere.
+The optional [UCI original archive](https://archive.ics.uci.edu/static/public/80/optical+recognition+of+handwritten+digits.zip)
+and GNU gzip with Unix compress support allow rebuilding with
+`python tools/prepare.py uci.zip rebuilt.json.gz`. The canonical manifest
+SHA-256 is 74af731d872ae7e6343e4c7b2d4035803061d4a6dcc1129140fbeb2136a968bc.
