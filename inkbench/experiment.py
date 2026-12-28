@@ -62,16 +62,50 @@ def fit(pixels, labels, copies):
     return np.column_stack((np.tile(labels, len(copies)), np.vstack(matrices))).astype("<u2")
 
 
+def _sparse_suffix(features):
+    """Detect paired copies by content. Never assume a particular recipe or row order."""
+    count, remainder = divmod(len(features), 4)
+    if remainder or not count:
+        return 0, None
+    different = np.any(features[:count] != features[-count:], axis=0)
+    if different.sum() > 4:
+        return 0, None
+    return count, np.flatnonzero(different)
+
+
 def predict(model, query):
-    # All squared distance intermediates are integers below 2**53, exact in float64.
-    basis = model[:, 1:].astype(float)
-    norms = np.sum(basis * basis, axis=1)
-    indices = []
+    # The fourth bank in Cover changes only four central pooled cells.
+    # Reuse the first bank's dot products and norms for every unchanged cell.
+    features = model[:, 1:]
+    count, cols = _sparse_suffix(features)
+    split = len(model) - count
+    basis = features[:split].astype(float)
+    norms = np.einsum("ij,ij->i", basis, basis)
+    if count:
+        before = basis[:count, cols]
+        after = features[split:, cols].astype(float)
+        delta = after - before
+        norm_delta = np.sum(delta * (after + before), axis=1)
+
+    # Pixel block sums are <= 4080. Products and signed sums stay integral
+    # below 2**53, including the correction. Omit the common query norm.
+    nearest = np.empty(len(query), dtype=np.intp)
     for i in range(0, len(query), 128):
-        q = query[i:i+128].astype(float)
-        # Query norm is constant across neighbors. First index wins a tie.
-        indices.extend(np.argmin(norms - 2 * (q @ basis.T), axis=1))
-    return model[indices, 0].astype(int), np.array(indices)
+        q = -2.0 * query[i:i+128]
+        scores = q @ basis.T
+        scores += norms
+        best = np.argmin(scores, axis=1)
+        if count:
+            corrected = q[:, cols] @ delta.T
+            corrected += norm_delta
+            corrected += scores[:, :count]
+            extra = np.argmin(corrected, axis=1)
+            rows = np.arange(len(q))
+            # Strict comparison preserves the earlier index on all ties.
+            use_copy = corrected[rows, extra] < scores[rows, best]
+            best[use_copy] = split + extra[use_copy]
+        nearest[i:i+len(q)] = best
+    return model[nearest, 0].astype(int), nearest
 
 
 def score(y, pred):

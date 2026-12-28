@@ -1,4 +1,6 @@
-# End-to-end acceptance
+# End-to-end acceptance before distance reuse
+
+This record covers the parent snapshot efb19dd. See [the next milestone](PREDICTION.md) for current prediction timings and compatibility checks.
 
 ## Scope and identity
 

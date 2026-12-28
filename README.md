@@ -10,6 +10,11 @@ credentials, external service, GPU or runtime network. See [origins and
 licenses](NOTICE.md) and the [fixed protocol](PROTOCOL.md). This is a
 research exercise. A passing gate does not grant publication approval.
 
+The [prediction optimization](PREDICTION.md) reuses exact distances for
+paired masked copies. It preserves the models and the complete deterministic
+evaluation record. See [measurements](evidence/prediction.json) for prior
+blocks and repeated same-CPU comparisons.
+
 ## Run the browser workflow
 
 Use CPython 3.12 from the extracted root. Tested with 3.12.14 on Linux x86-64.
