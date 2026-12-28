@@ -1,0 +1,331 @@
+{
+  "browser_gate": {
+    "delta_correct": {
+      "clean": -2,
+      "mask": 347,
+      "tilt12": -2,
+      "tilt24": 0
+    },
+    "failures": [],
+    "policy": {
+      "accuracy_floor_pp": 94,
+      "aggregate_loss_pp": 0,
+      "batch": 256,
+      "dataset": "74af731d872ae7e6343e4c7b2d4035803061d4a6dcc1129140fbeb2136a968bc",
+      "id": "ink-gate-1",
+      "max_loss_pp": 1,
+      "max_ratio": 1.5,
+      "max_recall_loss_pp": 5,
+      "max_stress_loss_pp": 1,
+      "pairs": 17,
+      "reference": "6f1f0b0fcc4fbabdc5cdf98ceb30da661a91b03d03df72d473e45bab0884070c",
+      "warmups": 3
+    },
+    "reference": "expanded",
+    "run_sha256": "acbd5cd0f8b4e84d089ec462bd268309a16906b401b82bb8915938c8679a2622",
+    "runtime": {
+      "machine": "x86_64",
+      "python": "3.12.14",
+      "system": "Linux"
+    },
+    "selected": "cover",
+    "timing": {
+      "batch": 256,
+      "candidate_ns": 17999958,
+      "median_ratio": 1.4261576246461989,
+      "pairs_ns": [
+        [
+          11764439,
+          12931595
+        ],
+        [
+          13293774,
+          18179890
+        ],
+        [
+          7471520,
+          13628700
+        ],
+        [
+          12804863,
+          18261753
+        ],
+        [
+          9349924,
+          13780330
+        ],
+        [
+          15151796,
+          22951643
+        ],
+        [
+          11526088,
+          18137985
+        ],
+        [
+          16166642,
+          20935101
+        ],
+        [
+          16362378,
+          16328387
+        ],
+        [
+          12689769,
+          19358634
+        ],
+        [
+          9479440,
+          11605438
+        ],
+        [
+          12342343,
+          18547836
+        ],
+        [
+          11030918,
+          15246359
+        ],
+        [
+          15745474,
+          16727180
+        ],
+        [
+          10812377,
+          16017426
+        ],
+        [
+          22546028,
+          27157690
+        ],
+        [
+          11921987,
+          17999958
+        ]
+      ],
+      "reference_ns": 12342343
+    },
+    "verdict": "pass"
+  },
+  "browser_package": "f238e3677afe72b5f2ec8bee72ad8af90ed1a6bb4da9771f9faa1f2a4c142f93",
+  "controlled_crops": {
+    "asymmetric": {
+      "crop": {
+        "other_row": 0,
+        "same_row": 0
+      },
+      "regions": {
+        "other_row": 0,
+        "same_row": 98
+      },
+      "whole": {
+        "other_row": 0,
+        "same_row": 0
+      }
+    },
+    "center": {
+      "crop": {
+        "other_row": 0,
+        "same_row": 100
+      },
+      "regions": {
+        "other_row": 0,
+        "same_row": 100
+      },
+      "whole": {
+        "other_row": 0,
+        "same_row": 0
+      }
+    }
+  },
+  "dataset": "74af731d872ae7e6343e4c7b2d4035803061d4a6dcc1129140fbeb2136a968bc",
+  "gate": {
+    "delta_correct": {
+      "clean": -2,
+      "mask": 347,
+      "tilt12": -2,
+      "tilt24": 0
+    },
+    "failures": [],
+    "policy": {
+      "accuracy_floor_pp": 94,
+      "aggregate_loss_pp": 0,
+      "batch": 256,
+      "dataset": "74af731d872ae7e6343e4c7b2d4035803061d4a6dcc1129140fbeb2136a968bc",
+      "id": "ink-gate-1",
+      "max_loss_pp": 1,
+      "max_ratio": 1.5,
+      "max_recall_loss_pp": 5,
+      "max_stress_loss_pp": 1,
+      "pairs": 17,
+      "reference": "6f1f0b0fcc4fbabdc5cdf98ceb30da661a91b03d03df72d473e45bab0884070c",
+      "warmups": 3
+    },
+    "reference": "expanded",
+    "run_sha256": "acbd5cd0f8b4e84d089ec462bd268309a16906b401b82bb8915938c8679a2622",
+    "runtime": {
+      "machine": "x86_64",
+      "python": "3.12.14",
+      "system": "Linux"
+    },
+    "selected": "cover",
+    "timing": {
+      "batch": 256,
+      "candidate_ns": 14227467,
+      "median_ratio": 1.2904687968224344,
+      "pairs_ns": [
+        [
+          8963438,
+          14314388
+        ],
+        [
+          12981140,
+          15706366
+        ],
+        [
+          10131516,
+          13970257
+        ],
+        [
+          11035215,
+          14762327
+        ],
+        [
+          9662016,
+          13379734
+        ],
+        [
+          11293606,
+          12721467
+        ],
+        [
+          10782091,
+          13913952
+        ],
+        [
+          10696532,
+          16065379
+        ],
+        [
+          12163602,
+          14442202
+        ],
+        [
+          8886923,
+          16592867
+        ],
+        [
+          11921816,
+          13334365
+        ],
+        [
+          9256062,
+          11317572
+        ],
+        [
+          9781657,
+          11979154
+        ],
+        [
+          10382917,
+          14227467
+        ],
+        [
+          14525968,
+          16408668
+        ],
+        [
+          11926323,
+          16048383
+        ],
+        [
+          10994042,
+          13565405
+        ]
+      ],
+      "reference_ns": 10782091
+    },
+    "verdict": "pass"
+  },
+  "package": "be71ae4a4bc2673b215d086721e079123b8d5267d5839011041d8c33dc7fc576",
+  "test_correct": {
+    "clean": {
+      "cover": 1742,
+      "expanded": 1744,
+      "paired": {
+        "gained": 8,
+        "lost": 7
+      },
+      "plain": 1743,
+      "vs_reference": {
+        "gained": 3,
+        "lost": 5
+      }
+    },
+    "mask": {
+      "cover": 1719,
+      "expanded": 1372,
+      "paired": {
+        "gained": 18,
+        "lost": 51
+      },
+      "plain": 1405,
+      "vs_reference": {
+        "gained": 365,
+        "lost": 18
+      }
+    },
+    "tilt12": {
+      "cover": 1733,
+      "expanded": 1735,
+      "paired": {
+        "gained": 98,
+        "lost": 35
+      },
+      "plain": 1672,
+      "vs_reference": {
+        "gained": 0,
+        "lost": 2
+      }
+    },
+    "tilt24": {
+      "cover": 1736,
+      "expanded": 1736,
+      "paired": {
+        "gained": 450,
+        "lost": 11
+      },
+      "plain": 1297,
+      "vs_reference": {
+        "gained": 0,
+        "lost": 0
+      }
+    }
+  },
+  "validation": {
+    "cover": {
+      "clean": 920,
+      "mask": 914,
+      "tilt12": 918,
+      "tilt24": 904
+    },
+    "expanded": {
+      "clean": 921,
+      "mask": 736,
+      "tilt12": 918,
+      "tilt24": 904
+    },
+    "plain": {
+      "clean": 919,
+      "mask": 748,
+      "tilt12": 866,
+      "tilt24": 667
+    },
+    "shield": {
+      "clean": 920,
+      "mask": 806,
+      "tilt12": 917,
+      "tilt24": 901
+    }
+  }
+}
