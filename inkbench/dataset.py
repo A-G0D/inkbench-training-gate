@@ -124,6 +124,9 @@ def audit(ds):
         matches[pair] = (None, hit["source"], -1)
     require(len(matches) <= 10000, "Too many similar frames to review")
     issues, exclude, conflicts = [], set(), []
+    flat = [ds.ids[i] for i, x in enumerate(ds.pixels) if x.max() == x.min()]
+    if flat:
+        conflicts.append(f"Constant frames ({len(flat)}), first at {flat[0]}")
     by_group = {}
     for i, key in enumerate(ds.ids):
         if key in ds.groups:
@@ -166,4 +169,4 @@ def audit(ds):
         if set(ds.labels[original]) != set(ds.labels[keep]):
             conflicts.append(f"Quarantine removed a class from {s}")
     return dict(dataset=ds.identity, counts=counts, issues=issues, excluded=sorted(exclude),
-                blockers=conflicts, regions=regional, radius=RADIUS, windows=len(desc[0][1]))
+                constant=flat, blockers=conflicts, regions=regional, radius=RADIUS, windows=len(desc[0][1]))
