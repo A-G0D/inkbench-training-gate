@@ -1,0 +1,67 @@
+{
+  "controlled_crops": {
+    "asymmetric": {
+      "crop": {
+        "other_row": 0,
+        "same_row": 0
+      },
+      "regions": {
+        "other_row": 0,
+        "same_row": 98
+      },
+      "whole": {
+        "other_row": 0,
+        "same_row": 0
+      }
+    },
+    "center": {
+      "crop": {
+        "other_row": 0,
+        "same_row": 100
+      },
+      "regions": {
+        "other_row": 0,
+        "same_row": 100
+      },
+      "whole": {
+        "other_row": 0,
+        "same_row": 0
+      }
+    }
+  },
+  "dataset": "74af731d872ae7e6343e4c7b2d4035803061d4a6dcc1129140fbeb2136a968bc",
+  "test_correct": {
+    "clean": {
+      "expanded": 1744,
+      "paired": {
+        "gained": 8,
+        "lost": 7
+      },
+      "plain": 1743
+    },
+    "mask": {
+      "expanded": 1372,
+      "paired": {
+        "gained": 18,
+        "lost": 51
+      },
+      "plain": 1405
+    },
+    "tilt12": {
+      "expanded": 1735,
+      "paired": {
+        "gained": 98,
+        "lost": 35
+      },
+      "plain": 1672
+    },
+    "tilt24": {
+      "expanded": 1736,
+      "paired": {
+        "gained": 450,
+        "lost": 11
+      },
+      "plain": 1297
+    }
+  }
+}

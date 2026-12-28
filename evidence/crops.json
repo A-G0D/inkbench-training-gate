@@ -1,0 +1,166 @@
+{
+  "frozen": "86f5a9e2a964b8cf81255004d0d8a8525dfca12028399f60ac9d31a19baa8bba",
+  "python": "3.12.14",
+  "pillow": "13.0.0",
+  "numpy": "2.3.5",
+  "gallery": 846,
+  "queries": 600,
+  "negatives": 507000,
+  "legacy": {
+    "measurements": [
+      {
+        "seconds": 1.4654925849999927,
+        "peak_kib": 75208,
+        "prior_peak_kib": 75208
+      },
+      {
+        "seconds": 1.6274650299999394,
+        "peak_kib": 77300,
+        "prior_peak_kib": 77300
+      },
+      {
+        "seconds": 1.48291751499994,
+        "peak_kib": 75248,
+        "prior_peak_kib": 75248
+      }
+    ],
+    "metrics": {
+      "shifted": {
+        "tp": 6,
+        "fp": 0,
+        "fn": 94,
+        "recall": 0.06,
+        "precision": 1.0
+      },
+      "corner": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 100,
+        "recall": 0.0,
+        "precision": null
+      },
+      "rectangular": {
+        "tp": 3,
+        "fp": 0,
+        "fn": 97,
+        "recall": 0.03,
+        "precision": 1.0
+      },
+      "bilinear": {
+        "tp": 7,
+        "fp": 0,
+        "fn": 93,
+        "recall": 0.07,
+        "precision": 1.0
+      },
+      "outside": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 100,
+        "recall": 0.0,
+        "precision": null
+      },
+      "control": {
+        "tp": 100,
+        "fp": 0,
+        "fn": 0,
+        "recall": 1.0,
+        "precision": 1.0
+      },
+      "all": {
+        "tp": 116,
+        "fp": 0,
+        "fn": 484,
+        "recall": 0.19333333333333333,
+        "precision": 1.0
+      }
+    },
+    "search": {},
+    "traced_peak_bytes": 3006170,
+    "median_seconds": 1.48291751499994,
+    "median_peak_kib": 75248
+  },
+  "regions": {
+    "measurements": [
+      {
+        "seconds": 2.349272856000084,
+        "peak_kib": 74968,
+        "prior_peak_kib": 74968
+      },
+      {
+        "seconds": 2.326313415999948,
+        "peak_kib": 75004,
+        "prior_peak_kib": 75004
+      },
+      {
+        "seconds": 2.0645437290000928,
+        "peak_kib": 74980,
+        "prior_peak_kib": 74980
+      }
+    ],
+    "metrics": {
+      "shifted": {
+        "tp": 91,
+        "fp": 0,
+        "fn": 9,
+        "recall": 0.91,
+        "precision": 1.0
+      },
+      "corner": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 10,
+        "recall": 0.9,
+        "precision": 1.0
+      },
+      "rectangular": {
+        "tp": 91,
+        "fp": 0,
+        "fn": 9,
+        "recall": 0.91,
+        "precision": 1.0
+      },
+      "bilinear": {
+        "tp": 88,
+        "fp": 0,
+        "fn": 12,
+        "recall": 0.88,
+        "precision": 1.0
+      },
+      "outside": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 100,
+        "recall": 0.0,
+        "precision": null
+      },
+      "control": {
+        "tp": 100,
+        "fp": 0,
+        "fn": 0,
+        "recall": 1.0,
+        "precision": 1.0
+      },
+      "all": {
+        "tp": 460,
+        "fp": 0,
+        "fn": 140,
+        "recall": 0.7666666666666667,
+        "precision": 1.0
+      }
+    },
+    "search": {
+      "shapes": 17,
+      "positions": 650,
+      "bucket": 8,
+      "shortlist": 24,
+      "max_mae": 3,
+      "queries": 600,
+      "verified": 818,
+      "added": 344
+    },
+    "traced_peak_bytes": 5257380,
+    "median_seconds": 2.326313415999948,
+    "median_peak_kib": 74980
+  }
+}

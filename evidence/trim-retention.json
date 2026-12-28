@@ -1,0 +1,140 @@
+{
+  "frozen600": {
+    "before": {
+      "shifted": {
+        "tp": 91,
+        "fp": 0,
+        "fn": 9,
+        "recall": 0.91,
+        "precision": 1.0
+      },
+      "corner": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 10,
+        "recall": 0.9,
+        "precision": 1.0
+      },
+      "rectangular": {
+        "tp": 91,
+        "fp": 0,
+        "fn": 9,
+        "recall": 0.91,
+        "precision": 1.0
+      },
+      "bilinear": {
+        "tp": 88,
+        "fp": 0,
+        "fn": 12,
+        "recall": 0.88,
+        "precision": 1.0
+      },
+      "outside": {
+        "tp": 0,
+        "fp": 0,
+        "fn": 100,
+        "recall": 0.0,
+        "precision": null
+      },
+      "control": {
+        "tp": 100,
+        "fp": 0,
+        "fn": 0,
+        "recall": 1.0,
+        "precision": 1.0
+      },
+      "all": {
+        "tp": 460,
+        "fp": 0,
+        "fn": 140,
+        "recall": 0.7666666666666667,
+        "precision": 1.0
+      }
+    },
+    "after": {
+      "shifted": {
+        "tp": 91,
+        "fp": 0,
+        "fn": 9,
+        "recall": 0.91,
+        "precision": 1.0
+      },
+      "corner": {
+        "tp": 90,
+        "fp": 0,
+        "fn": 10,
+        "recall": 0.9,
+        "precision": 1.0
+      },
+      "rectangular": {
+        "tp": 91,
+        "fp": 0,
+        "fn": 9,
+        "recall": 0.91,
+        "precision": 1.0
+      },
+      "bilinear": {
+        "tp": 88,
+        "fp": 0,
+        "fn": 12,
+        "recall": 0.88,
+        "precision": 1.0
+      },
+      "outside": {
+        "tp": 61,
+        "fp": 0,
+        "fn": 39,
+        "recall": 0.61,
+        "precision": 1.0
+      },
+      "control": {
+        "tp": 100,
+        "fp": 0,
+        "fn": 0,
+        "recall": 1.0,
+        "precision": 1.0
+      },
+      "all": {
+        "tp": 521,
+        "fp": 0,
+        "fn": 79,
+        "recall": 0.8683333333333333,
+        "precision": 1.0
+      }
+    }
+  },
+  "asymmetric100": {
+    "before": {
+      "asymmetric": {
+        "tp": 98,
+        "fp": 0,
+        "fn": 2,
+        "recall": 0.98,
+        "precision": 1.0
+      },
+      "all": {
+        "tp": 98,
+        "fp": 0,
+        "fn": 2,
+        "recall": 0.98,
+        "precision": 1.0
+      }
+    },
+    "after": {
+      "asymmetric": {
+        "tp": 98,
+        "fp": 0,
+        "fn": 2,
+        "recall": 0.98,
+        "precision": 1.0
+      },
+      "all": {
+        "tp": 98,
+        "fp": 0,
+        "fn": 2,
+        "recall": 0.98,
+        "precision": 1.0
+      }
+    }
+  }
+}

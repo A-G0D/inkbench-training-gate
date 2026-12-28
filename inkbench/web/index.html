@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inkbench · Digit experiments</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="icon" href="data:,">
+<script src="/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#244f45"/><path d="M8 19l7-10m-5 18L23 9m-5 18 10-14" fill="none" stroke="#e2fa93" stroke-width="4.2" stroke-linecap="round"/></svg>Inkbench</div>
+<nav aria-label="Workflow">
+<button id="dataTab">01　Dataset</button><button id="auditTab">02　Split audit</button><button id="runTab">03　Experiment</button>
+</nav><span class="local">●　Local CPU</span>
+</div></header>
+<main class="wrap">
+<div id="error" role="alert" hidden></div>
+<section id="data">
+<div class="title"><div><h1>Choose a dataset</h1><p>Check for overlap, then compare two digit classifiers on the same held-out images.</p></div></div>
+<div class="panel intro">
+<div class="sample"><div class="cap">UCI　/　Optdigits</div><div id="digits"></div><div class="cap">32 × 32 px　 ·　 Grayscale</div></div>
+<div class="about"><span class="tag">INCLUDED DATASET</span>
+<h2>Handwritten digits</h2>
+<p>Test recognition on handwriting from 13 people outside the training group. The original test split stays fixed.</p>
+<div class="stats"><div>1,934<small>Training</small></div><div>946<small>Validation</small></div><div>1,797<small>Test</small></div></div>
+<button id="sample" class="primary">Audit sample　→</button>
+<small>E. Alpaydin &amp; C. Kaynak (1998) · UCI · CC BY 4.0<br>DOI 10.24432/C50P49 · Binary pixels scaled to bytes</small>
+</div></div>
+<div class="panel upload"><div><h3>Import a manifest</h3><p>Public data only · ink-1 or vb-1 · JSON or gzip up to 14 MB</p></div><label class="button">Choose file<input type="file" id="file" accept=".json,.gz"></label></div>
+<p>Import replaces the current session. Export a completed run before switching datasets.</p>
+</section>
+<section id="audit" hidden>
+<div class="title"><div><h1>Split audit</h1><p class="identity"></p></div><button class="primary" id="train">Quarantine &amp; train　→</button></div>
+<div class="twocol">
+<article class="panel"><h2>Split integrity</h2><div id="splits"></div><p id="policy"></p><strong id="blocked"></strong>
+<h3>Class balance after quarantine</h3><div id="balance"></div>
+<small id="source"></small></article>
+<article class="panel"><div class="row"><h2>Match review</h2><select id="match" aria-label="Filter matches"><option value="cross">Cross-split</option><option value="crop">All crops</option><option value="regions">Region search</option><option value="trim">Large trims</option><option value="exact">Exact</option><option value="group">Group</option><option value="all">All matches</option></select></div>
+<div class="row"><span class="tag" id="kind"></span><div class="pager"><button id="prevPair" aria-label="Previous pair">←</button><span id="pairNo"></span><button id="nextPair" aria-label="Next pair">→</button></div></div>
+<div id="pairs" class="images"></div><p id="explain"></p><small id="probe"></small>
+</article></div>
+</section>
+<section id="run" hidden>
+<div class="title"><div><h1>Robustness report</h1><p class="identity"></p></div><a class="button primary" id="export">Export run　↓</a></div>
+<article class="panel"><div class="row"><h2>Test accuracy</h2><small id="validation"></small></div>
+<div class="scores" id="scores"></div><p id="effect"></p></article>
+<div class="twocol results">
+<article class="panel">
+<div class="row"><h2>Confusion</h2><select id="model" aria-label="Classifier"><option value="plain">Baseline</option><option value="expanded">Augmented</option></select></div>
+<div id="matrix"></div><small>Rows are true digits. Columns are predictions. Select a cell to inspect its images.</small></article>
+<article class="panel">
+<div class="row"><h2>Case review</h2><select id="filter" aria-label="Case selection"><option value="errors">Errors</option><option value="new">New errors</option><option value="gains">Fixed by augmentation</option><option value="losses">Lost to augmentation</option><option value="all">All test rows</option><option id="cell" value="cell" disabled>Matrix cell</option></select></div>
+<div class="row"><b id="truth"></b><div class="pager"><button id="prevCase" aria-label="Previous case">←</button><span id="caseNo"></span><button id="nextCase" aria-label="Next case">→</button></div></div>
+<div id="cases" class="images"></div><p id="caseNote"></p>
+<button id="csv">Save selection as CSV　↓</button>
+</article></div>
+</section>
+<footer>Inkbench　 /　 Single-session digit lab　 ·　 All processing stays on this machine</footer>
+</main>
+<dialog id="busy" aria-label="Working"><progress></progress><h3 id="activity"></h3></dialog>
+</body></html>
